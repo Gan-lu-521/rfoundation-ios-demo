@@ -46,6 +46,7 @@ jobs:
           targetPlatform: iOS
           unityVersion: 2022.3.62f3
           buildsPath: build
+          allowDirtyBuild: true
           cacheUnityInstallationOnMac: true
 
       - name: Compile app and pack unsigned IPA
