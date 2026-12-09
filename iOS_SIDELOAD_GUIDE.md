@@ -80,7 +80,7 @@ GitHub 仓库页面 → **Settings** → 左侧 **Secrets and variables** → **
 ### 准备 Sideloadly
 
 - 官网下载：<https://sideloadly.io/> → 下载 **Windows 64-bit**（约 137 MB）
-- 我已把安装包下载到 **`D:\tmp\sideload\SideloadlySetup64.exe`**（v0.80.0，约 137 MB），直接双击即可安装；如果你自己重新下载，也请存到 D 盘，别放 C 盘
+- 我已把安装包下载到 **`E:\Unity\AR\SideloadlySetup64.exe`**（v0.80.0，约 137 MB），直接双击即可安装；本次任务所有下载统一放 `E:\Unity\AR`，不要放 C 盘
 - 安装前注意：如果你装过**微软商店版**的 iTunes 或 iCloud，要先卸载，再去苹果官网装网页版 iTunes（Sideloadly 要求）
 - 说明：Sideloadly 安装时默认会写 `C:\Users\lenovo\AppData\Local\Programs`，这是软件自身的默认安装行为，我无法替你改；如果你要严格遵守"不写 C 盘"，可以在安装时选择自定义路径到 D 盘，但部分配置仍可能落在 C 盘用户目录，这是该软件的固有行为
 
