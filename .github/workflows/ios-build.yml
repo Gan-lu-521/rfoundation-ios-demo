@@ -1,0 +1,83 @@
+name: Build iOS demo (unsigned IPA)
+
+# Before the first run, add these repository secrets:
+#   UNITY_LICENSE  - contents of your Unity Personal .ulf license file
+#   UNITY_EMAIL    - email of your Unity account
+#   UNITY_PASSWORD - password of your Unity account
+#
+# The project's local Unity version is NOT changed. This workflow only swaps
+# the version file inside the CI checkout, because global Unity Build
+# services do not know the China-only "c1" editor build.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build unsigned iOS IPA
+    runs-on: macos-14
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Use global Unity version in CI only
+        run: |
+          printf 'm_EditorVersion: 2022.3.62f3\n' > ProjectSettings/ProjectVersion.txt
+          printf 'm_EditorVersionWithRevision: 2022.3.62f3 (96770f904ca7)\n' >> ProjectSettings/ProjectVersion.txt
+          cat ProjectSettings/ProjectVersion.txt
+
+      - name: Keep only the basic AR demo scenes
+        run: python3 Scripts/filter_ios_scenes.py
+
+      - name: Build Xcode project with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: iOS
+          unityVersion: 2022.3.62f3
+          buildsPath: build
+          cacheUnityInstallationOnMac: true
+
+      - name: Compile app and pack unsigned IPA
+        run: |
+          set -e
+          cd build/iOS
+          ls -la
+
+          xcodebuild -project Unity-iPhone.xcodeproj \
+            -target Unity-iPhone \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/xcodebuild" \
+            OBJROOT="$PWD/xcodeobj" \
+            clean build
+
+          APP="$PWD/xcodebuild/Release-iphoneos/Unity-iPhone.app"
+          test -d "$APP"
+
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry "$GITHUB_WORKSPACE/ARFoundationDemo-unsigned.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/ARFoundationDemo-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARFoundationDemo-unsigned
+          path: ARFoundationDemo-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
