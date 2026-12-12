@@ -1,14 +1,5 @@
 name: Build iOS demo (unsigned IPA)
 
-# Before the first run, add these repository secrets:
-#   UNITY_LICENSE  - contents of your Unity Personal .ulf license file
-#   UNITY_EMAIL    - email of your Unity account
-#   UNITY_PASSWORD - password of your Unity account
-#
-# The project's local Unity version is NOT changed. This workflow only swaps
-# the version file inside the CI checkout, because global Unity Build
-# services do not know the China-only "c1" editor build.
-
 on:
   workflow_dispatch:
 
@@ -29,8 +20,8 @@ jobs:
 
       - name: Use global Unity version in CI only
         run: |
-          printf 'm_EditorVersion: 2022.3.62f3\n' > ProjectSettings/ProjectVersion.txt
-          printf 'm_EditorVersionWithRevision: 2022.3.62f3 (96770f904ca7)\n' >> ProjectSettings/ProjectVersion.txt
+          printf 'm_EditorVersion: 2022.3.62f1\n' > ProjectSettings/ProjectVersion.txt
+          printf 'm_EditorVersionWithRevision: 2022.3.62f1 (4af31df58517)\n' >> ProjectSettings/ProjectVersion.txt
           cat ProjectSettings/ProjectVersion.txt
 
       - name: Keep only the basic AR demo scenes
@@ -44,10 +35,9 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: iOS
-          unityVersion: 2022.3.62f3
+          unityVersion: 2022.3.62f1
           buildsPath: build
           allowDirtyBuild: true
-          cacheUnityInstallationOnMac: true
 
       - name: Compile app and pack unsigned IPA
         run: |
