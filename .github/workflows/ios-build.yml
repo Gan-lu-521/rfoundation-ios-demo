@@ -27,23 +27,25 @@ jobs:
       - name: Keep only the basic AR demo scenes
         run: python3 Scripts/filter_ios_scenes.py
 
+      # v6 uses the new Unity CLI, which still works with Unity Hub 4.
+      # v4 called the removed `Unity Hub --headless install` command and failed.
       - name: Build Xcode project with Unity
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6.0.1
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: iOS
-          unityVersion: 2022.3.62f1
           buildsPath: build
           allowDirtyBuild: true
 
       - name: Compile app and pack unsigned IPA
         run: |
           set -e
-          cd build/iOS
-          ls -la
+          XCODEPROJ=$(find "$GITHUB_WORKSPACE/build" -name Unity-iPhone.xcodeproj -type d | head -1)
+          test -n "$XCODEPROJ" || { echo "Unity-iPhone.xcodeproj not found"; find "$GITHUB_WORKSPACE/build" -maxdepth 3 -type d; exit 1; }
+          cd "$(dirname "$XCODEPROJ")"
 
           xcodebuild -project Unity-iPhone.xcodeproj \
             -target Unity-iPhone \
