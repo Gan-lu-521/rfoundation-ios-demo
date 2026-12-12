@@ -1,0 +1,8 @@
+name: Diagnostic ubuntu test
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "DIAGNOSTIC_OK from ubuntu runner"
