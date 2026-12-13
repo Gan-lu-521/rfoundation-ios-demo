@@ -10,7 +10,7 @@ jobs:
   build:
     name: Build unsigned iOS IPA
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 360
 
     steps:
       - name: Checkout project
@@ -26,6 +26,13 @@ jobs:
 
       - name: Keep only the basic AR demo scenes
         run: python3 Scripts/filter_ios_scenes.py
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-
 
       # v6 uses the new Unity CLI, which still works with Unity Hub 4.
       # v4 called the removed `Unity Hub --headless install` command and failed.
